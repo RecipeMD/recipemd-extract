@@ -10,6 +10,10 @@ recipemd-extract extracts recipes from websites and saves them in the [recipemd]
 
 `recipemd-extract 'url-of-recipe'`
 
+Some sites refuse requests from scripts. In that case, open the page in your browser, save it as HTML, and run:
+
+`recipemd-extract saved-page.html`
+
 ## supported websites
 
 1. chefkoch.de

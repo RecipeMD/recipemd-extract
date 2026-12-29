@@ -3,15 +3,19 @@ import scrape_schema_recipe
 from recipemd.data import Recipe, Ingredient, RecipeParser
 
 
-def extract(url, _):
+def extract(url, soup):
 	try:
-		json_recipes = scrape_schema_recipe.scrape_url(url, python_objects=True)
+		if soup.saved_html is None:
+			json_recipes = scrape_schema_recipe.scrape_url(url, python_objects=True)
+		else:
+			json_recipes = scrape_schema_recipe.loads(soup.saved_html, python_objects=True)
 	except:
 		return None
 
 	if len(json_recipes) == 0:
 		return None
 	json_recipe = json_recipes[0]
+	json_recipe.setdefault("url", url)
 
 	tags = []
 	if "cookingMethod" in json_recipe:

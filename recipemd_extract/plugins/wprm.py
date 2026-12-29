@@ -10,6 +10,10 @@ def getJson(url,recipeId):
 	url=url.split('?')[0]
 	url=url.split('#')[0]
 
+	# a saved page may not say where it came from
+	if not url:
+		return None
+
 	if(url.lower().startswith('http://') or url.lower().startswith('https://')):
 		splitted=url.split('/')
 		url = splitted[0] + '//' + splitted[2]
