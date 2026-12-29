@@ -15,11 +15,11 @@ def extract(url, _):
 
 	tags = []
 	if "cookingMethod" in json_recipe:
-		tags.append(json_recipe["cookingMethod"])
+		append_or_extend(tags, json_recipe["cookingMethod"])
 	if "recipeCategory" in json_recipe:
 		append_or_extend(tags, json_recipe["recipeCategory"])
 	if "recipeCuisine" in json_recipe:
-		tags.append(json_recipe["recipeCuisine"])
+		append_or_extend(tags, json_recipe["recipeCuisine"])
 	if "keywords" in json_recipe:
 		kw = json_recipe["keywords"]
 		if isinstance(kw, str):
@@ -31,13 +31,16 @@ def extract(url, _):
 		description_parts.append(json_recipe["description"])
 	if "image" in json_recipe:
 		if isinstance(json_recipe["image"], list):
-			description_parts.append(f'![]({json_recipe["image"][0]}")')
+			description_parts.append(f'![]({json_recipe["image"][0]})')
 		else:
-			description_parts.append(f'![]({json_recipe["image"]}")')
+			description_parts.append(f'![]({json_recipe["image"]})')
 
 	yields = []
-	if "recipeYield" in json_recipe:
-		yields.append(RecipeParser.parse_amount(json_recipe["recipeYield"]))
+	recipe_yield = json_recipe.get("recipeYield")
+	if isinstance(recipe_yield, list):
+		recipe_yield = choose_yield(recipe_yield)
+	if recipe_yield is not None:
+		yields.append(RecipeParser.parse_amount(str(recipe_yield)))
 
 	recipe = Recipe(
 		title=json_recipe["name"],
@@ -49,6 +52,14 @@ def extract(url, _):
 	)
 
 	return recipe
+
+
+def choose_yield(values):
+	"""Pick one entry from a list such as ['8', '8 servings'], preferring one with a unit."""
+	for value in values:
+		if not str(value).strip().isdigit():
+			return value
+	return values[0] if values else None
 
 
 def create_instructions(instructions, level=2):
